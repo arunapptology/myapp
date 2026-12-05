@@ -67,11 +67,12 @@ app.delete("/api/tasks/:id", async (req, res, next) => {
     next(err);
   }
 });
-// Global error handler
+// Global error handler weverver bed
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: "Server error" });
 });
+
 async function start() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS tasks (
