@@ -305,3 +305,104 @@ tr:hover .row-action, .row-action:focus-visible { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.brand-logo { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; object-fit: cover; }
+.brand-period, .heading-period { color: var(--brand-orange); }
+.brand { gap: 8px; font-size: 19px; letter-spacing: -.8px; }
+.brand-mark { background: linear-gradient(145deg, var(--brand-orange), var(--brand-red)); }
+.nav-item:hover, .nav-item.active { color: var(--brand-blue); background: #edf3fa; }
+.nav-item.active .nav-count { color: var(--brand-blue); }
+.nav-item.active { box-shadow: inset 3px 0 var(--brand-orange); }
+.sidebar-tip { border-color: #f4e3c9; background: linear-gradient(145deg, #fffaf0, #fff7e9); }
+.tip-icon, .welcome-row .eyebrow { color: var(--brand-orange); }
+.button-primary { background: linear-gradient(110deg, #f3a215, #ed7b19); color: #fff; box-shadow: 0 4px 11px #e58b1b32; }
+.button-primary:hover:not(:disabled) { background: linear-gradient(110deg, #e9940c, #de6912); box-shadow: 0 6px 15px #e58b1b45; }
+.result-count, .empty-icon { color: var(--brand-blue); background: #edf3fa; }
+.search-box:focus-within { border-color: #9ab0d0; box-shadow: 0 0 0 3px #28518f1a; }
+.filter-button:hover, .filter-active { border-color: #a9bad1; color: var(--brand-blue); background: #f5f8fc; }
+.table-link:hover { color: var(--brand-blue); }
+.icon-button:hover { color: var(--brand-blue); background: #edf3fa; }
+.view-all-button { color: var(--brand-blue); }
+.modal-heading .eyebrow { color: var(--brand-orange); }
+.form-field input:focus { border-color: #9ab0d0; box-shadow: 0 0 0 3px #28518f1a; }
+.profile-card { gap: 8px; }
+.sign-out-button { padding: 6px 8px; border: 0; border-radius: 6px; color: #a64b34; background: #fff3e8; font-size: 10px; font-weight: 600; cursor: pointer; }
+.sign-out-button:hover { background: #ffe7d4; }
+.topbar-right { gap: 14px; }
+
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 12% 14%, #fff0d6 0, transparent 37%), radial-gradient(ellipse at 88% 85%, #e9f1fb 0, transparent 34%), #fbfaf7; }
+.auth-card { width: min(100%, 430px); padding: 32px 36px 27px; border: 1px solid #eeedf3; border-radius: 20px; background: #fff; box-shadow: 0 22px 65px #242b3b12; }
+.auth-logo { display: block; width: 100px; height: 100px; margin: 0 auto 15px; object-fit: cover; border-radius: 50%; }
+.auth-card > .eyebrow { display: block; color: var(--brand-orange); text-align: center; }
+.auth-card h1 { margin: 10px 0 7px; color: #29273b; font: 800 27px/1.2 'Manrope', sans-serif; letter-spacing: -.7px; text-align: center; }
+.auth-card > p { margin: 0 0 22px; color: #9290a1; font-size: 12px; text-align: center; }
+.auth-form { display: grid; gap: 15px; }
+.auth-form .form-field input, .user-create-form .form-field input, .user-create-form .form-field select { height: 41px; padding: 0 11px; border: 1px solid #eae8f0; border-radius: 7px; outline: none; color: #38364c; background: #fff; font-size: 12px; }
+.auth-form .form-field input:focus, .user-create-form .form-field input:focus, .user-create-form .form-field select:focus { border-color: #9ab0d0; box-shadow: 0 0 0 3px #28518f1a; }
+.auth-submit { width: 100%; margin-top: 4px; }
+.auth-error, .auth-notice { padding: 10px 12px; margin: 0 0 15px; border-radius: 7px; font-size: 12px; }
+.auth-error { color: #9a3e4c; background: #fff1f2; }
+.auth-notice { color: #397b5d; background: #edf8f1; }
+.auth-footer { display: block; padding-top: 20px; margin-top: 19px; border-top: 1px solid #f0eff4; color: #aaa8b6; font-size: 10px; text-align: center; }
+.access-loading { padding: 24px; color: #77768c; text-align: center; }
+
+.management-panel { margin-bottom: 20px; }
+.user-create-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 21px 21px; }
+.user-create-form .button { align-self: end; justify-self: start; }
+.user-create-form .form-field select { width: 100%; }
+.users-table td { min-width: 130px; }
+.users-table td:first-child { min-width: 210px; }
+.role-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 20px; color: #28518f; background: #edf3fa; font-size: 10px; font-weight: 700; }
+.role-driver { color: #9b5b10; background: #fff3df; }
+.role-rider { color: #16833a; background: #eaf6ed; }
+.role-admin { color: #a33a3f; background: #fff0ee; }
+.role-super_admin { color: #28518f; background: #edf3fa; }
+
+.access-panel { padding-bottom: 0; }
+.access-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 21px; border-bottom: 1px solid #f0eff4; }
+.access-mode { display: flex; gap: 4px; padding: 4px; border-radius: 9px; background: #f5f4f1; }
+.access-mode button { padding: 8px 12px; border: 0; border-radius: 7px; color: #77768c; background: transparent; font-size: 11px; font-weight: 600; cursor: pointer; }
+.access-mode button.selected { color: var(--brand-blue); background: #fff; box-shadow: 0 1px 5px #242b3b12; }
+.access-select { display: flex; align-items: center; gap: 9px; color: #77768c; font-size: 11px; font-weight: 600; }
+.access-select select { min-width: 180px; max-width: min(55vw, 300px); height: 36px; padding: 0 10px; border: 1px solid #e8e6ee; border-radius: 7px; color: #424054; background: white; }
+.access-user-note, .access-lock-note { padding: 11px 20px; color: #77768c; background: #f8fafc; font-size: 11px; }
+.access-user-note strong { color: #34384b; }
+.access-lock-note { color: #8c5c15; background: #fff8e9; }
+.permission-groups { padding: 4px 21px 12px; }
+.permission-group { padding: 13px 0 7px; }
+.permission-group + .permission-group { border-top: 1px solid #f0eff4; }
+.permission-group-heading, .permission-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.permission-group-heading { padding: 4px 0 9px; }
+.permission-group-heading h2 { margin: 0; color: #343247; font: 700 12px 'Manrope', sans-serif; }
+.permission-group-heading > span { width: 80px; color: #aaa8b6; font-size: 9px; font-weight: 700; letter-spacing: .7px; text-align: center; }
+.permission-row { min-height: 51px; border-top: 1px solid #f5f4f7; }
+.permission-row > div { display: grid; gap: 3px; }
+.permission-row > div strong { color: #555368; font-size: 11px; font-weight: 600; }
+.permission-row > div span { color: #aaa8b6; font-size: 9px; }
+.permission-switch { display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 80px; cursor: pointer; }
+.permission-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.permission-switch > span { position: relative; width: 31px; height: 18px; border-radius: 12px; background: #d7d6de; transition: background .16s; }
+.permission-switch > span::after { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #fff; content: ""; transition: transform .16s; }
+.permission-switch input:checked + span { background: var(--brand-green); }
+.permission-switch input:checked + span::after { transform: translateX(13px); }
+.permission-switch input:focus-visible + span { outline: 3px solid #28518f55; outline-offset: 2px; }
+.permission-switch input:disabled + span { opacity: .58; }
+.permission-switch em { width: 21px; color: #9290a1; font-size: 9px; font-style: normal; }
+.permission-reset { padding: 5px 7px; border: 0; border-radius: 5px; color: var(--brand-blue); background: #edf3fa; font-size: 9px; cursor: pointer; }
+.access-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 66px; padding: 12px 21px; border-top: 1px solid #f0eff4; }
+.access-actions > span { color: #9997a7; font-size: 10px; }
+
+@media (max-width: 600px) {
+  .brand-logo { width: 33px; height: 33px; flex-basis: 33px; }
+  .auth-card { padding: 27px 22px 22px; }
+  .user-create-form { grid-template-columns: 1fr; padding: 0 14px 16px; }
+  .user-create-form .button { width: 100%; }
+  .access-toolbar { align-items: stretch; flex-direction: column; padding: 15px; }
+  .access-mode button { flex: 1; }
+  .access-select { align-items: flex-start; flex-direction: column; }
+  .access-select select { width: 100%; max-width: none; }
+  .permission-groups { padding-right: 14px; padding-left: 14px; }
+  .permission-row { gap: 8px; }
+  .permission-group-heading > span, .permission-switch { width: 72px; }
+  .access-actions { align-items: flex-start; flex-direction: column; padding: 14px; }
+}

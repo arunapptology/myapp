@@ -3,7 +3,7 @@
 :root {
   font-family: 'DM Sans', 'Segoe UI', sans-serif;
   color: #252438;
-  background: #f9f8fc;
+  background: #fbfaf7;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,7 +14,11 @@
 
   --ink: #252438;
   --muted: #89889b;
-  --purple: #7864d8;
+  --purple: #e88912;
+  --brand-orange: #f39a0b;
+  --brand-red: #cf353a;
+  --brand-blue: #28518f;
+  --brand-green: #16833a;
   --border: #eeedf3;
 }
 
@@ -28,9 +32,9 @@ body {
 
 button, input { font: inherit; }
 button { color: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible {
-  outline: 3px solid rgba(120, 100, 216, .32);
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid rgba(40, 81, 143, .28);
   outline-offset: 3px;
 }
 
-::selection { color: #34266d; background: #e8e1ff; }
+::selection { color: #234471; background: #ffe2ac; }

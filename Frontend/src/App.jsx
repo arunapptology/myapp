@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { request } from "./api";
+import AccessControl from "./AccessControl";
+import LoginPage from "./LoginPage";
+import UserManagement from "./UserManagement";
+import logo from "./assets/super-ready-logo.webp";
 import "./App.css";
 
-const API = "/api/contacts";
 const EMPTY_CONTACT = {
   name: "",
   email: "",
@@ -62,15 +66,6 @@ function avatarColor(name = "") {
   const colors = ["lilac", "peach", "mint", "blue", "rose", "gold"];
   const hash = [...name].reduce((total, character) => total + character.charCodeAt(0), 0);
   return colors[hash % colors.length];
-}
-
-async function request(path = "", options) {
-  const response = await fetch(`${API}${path}`, options);
-  if (!response.ok) {
-    const result = await response.json().catch(() => ({}));
-    throw new Error(result.error || "Something went wrong. Please try again.");
-  }
-  return response.status === 204 ? null : response.json();
 }
 
 function ContactModal({ contact, onClose, onSave, saving }) {
@@ -141,6 +136,10 @@ function ContactModal({ contact, onClose, onSave, saving }) {
 }
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authMessage, setAuthMessage] = useState("");
+  const [activePage, setActivePage] = useState("contacts");
   const [contacts, setContacts] = useState([]);
   const [query, setQuery] = useState("");
   const [view, setView] = useState("all");
@@ -151,10 +150,11 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const canReadContacts = !!user?.permissions["contacts.read"];
 
   async function loadContacts() {
     try {
-      const loadedContacts = await request();
+      const loadedContacts = await request("/contacts");
       setContacts(loadedContacts);
       setError("");
     } catch (loadError) {
@@ -166,7 +166,32 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    request()
+    const expireSession = () => {
+      setUser(null);
+      setAuthMessage("Your session has expired. Please sign in again.");
+      setAuthChecking(false);
+    };
+    window.addEventListener("auth-expired", expireSession);
+    request("/auth/me")
+      .then((currentUser) => {
+        if (active) setUser(currentUser);
+      })
+      .catch((authError) => {
+        if (active && authError.status !== 401) setAuthMessage(authError.message);
+      })
+      .finally(() => {
+        if (active) setAuthChecking(false);
+      });
+    return () => {
+      active = false;
+      window.removeEventListener("auth-expired", expireSession);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!canReadContacts) return undefined;
+    let active = true;
+    request("/contacts")
       .then((loadedContacts) => {
         if (active) {
           setContacts(loadedContacts);
@@ -182,7 +207,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.id, canReadContacts]);
 
   const companies = useMemo(
     () => [...new Set(contacts.map((contact) => contact.company).filter(Boolean))].sort(),
@@ -209,12 +234,12 @@ export default function App() {
     setSaving(true);
     try {
       const saved = modalContact
-        ? await request(`/${modalContact.id}`, {
+        ? await request(`/contacts/${modalContact.id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ ...form, favorite: modalContact.favorite }),
           })
-        : await request("", {
+        : await request("/contacts", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(form),
@@ -233,7 +258,7 @@ export default function App() {
   async function deleteContact(contact) {
     if (!window.confirm(`Delete ${contact.name} from your contacts?`)) return;
     try {
-      await request(`/${contact.id}`, { method: "DELETE" });
+      await request(`/contacts/${contact.id}`, { method: "DELETE" });
       setContacts((current) => current.filter((item) => item.id !== contact.id));
       setNotice("Contact deleted.");
       window.setTimeout(() => setNotice(""), 3000);
@@ -244,7 +269,7 @@ export default function App() {
 
   async function toggleFavorite(contact) {
     try {
-      const updated = await request(`/${contact.id}`, {
+      const updated = await request(`/contacts/${contact.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...contact, favorite: !contact.favorite }),
@@ -266,31 +291,64 @@ export default function App() {
   }
 
   const title = companyFilter || (view === "favorites" ? "Your favorites" : "All contacts");
+  const pageTitle = activePage === "users" ? "User management" : activePage === "access" ? "Access control" : "Contacts";
+
+  async function finishLogin() {
+    const currentUser = await request("/auth/me");
+    setLoading(true);
+    setError("");
+    setNotice("");
+    setUser(currentUser);
+    setAuthMessage("");
+    setActivePage("contacts");
+  }
+
+  async function signOut() {
+    try {
+      await request("/auth/logout", { method: "POST" });
+      setAuthMessage("");
+    } catch (logoutError) {
+      setAuthMessage(logoutError.message);
+    } finally {
+      setUser(null);
+      setContacts([]);
+      setError("");
+      setNotice("");
+    }
+  }
+
+  if (authChecking) {
+    return <main className="auth-page"><p className="access-loading">Checking your secure session...</p></main>;
+  }
+  if (!user) return <LoginPage onLogin={finishLogin} message={authMessage} />;
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#" aria-label="Gather home" onClick={(event) => { event.preventDefault(); setView("all"); setCompanyFilter(""); }}>
-          <span className="brand-mark"><Icon name="contact" size={21} /></span>
-          <span>gather<span className="brand-period">.</span></span>
+        <a className="brand" href="#" aria-label="Super Ready home" onClick={(event) => { event.preventDefault(); setActivePage("contacts"); setView("all"); setCompanyFilter(""); }}>
+          <img className="brand-logo" src={logo} alt="" />
+          <span>Super Ready<span className="brand-period">.</span></span>
         </a>
-        <div className="workspace-label">WORKSPACE</div>
-        <button className={`nav-item ${view === "all" && !companyFilter ? "active" : ""}`} onClick={() => { setView("all"); setCompanyFilter(""); }}>
+        <div className="workspace-label">OPERATIONS</div>
+        {canReadContacts && <button className={`nav-item ${activePage === "contacts" && view === "all" && !companyFilter ? "active" : ""}`} onClick={() => { setActivePage("contacts"); setView("all"); setCompanyFilter(""); }}>
           <Icon name="users" /><span>All contacts</span><span className="nav-count">{contacts.length}</span>
-        </button>
-        <button className={`nav-item ${view === "favorites" ? "active" : ""}`} onClick={() => { setView("favorites"); setCompanyFilter(""); }}>
+        </button>}
+        {canReadContacts && <button className={`nav-item ${activePage === "contacts" && view === "favorites" ? "active" : ""}`} onClick={() => { setActivePage("contacts"); setView("favorites"); setCompanyFilter(""); }}>
           <Icon name="star" /><span>Favorites</span><span className="nav-count">{contacts.filter((item) => item.favorite).length}</span>
-        </button>
-        <div className="sidebar-section-heading">
+        </button>}
+        {canReadContacts && <div className="sidebar-section-heading">
           <span>YOUR COMPANIES</span><Icon name="more" size={17} />
-        </div>
-        <div className="company-nav">
+        </div>}
+        {canReadContacts && <div className="company-nav">
           {companies.length ? companies.map((company, index) => (
             <button key={company} className={`company-item ${companyFilter === company ? "company-active" : ""}`} onClick={() => { setCompanyFilter(companyFilter === company ? "" : company); setView("all"); }}>
               <span className={`company-dot dot-${index % 5}`} />{company}
             </button>
           )) : <p className="sidebar-empty">Companies appear here once you add contacts.</p>}
-        </div>
+        </div>}
+        {(user.permissions["users.read"] || user.permissions["access.manage"]) && <div className="sidebar-section-heading"><span>TEAM &amp; SECURITY</span></div>}
+        {user.permissions["users.read"] && <button className={`nav-item ${activePage === "users" ? "active" : ""}`} onClick={() => setActivePage("users")}><Icon name="users" /><span>Users</span></button>}
+        {user.permissions["access.manage"] && <button className={`nav-item ${activePage === "access" ? "active" : ""}`} onClick={() => setActivePage("access")}><Icon name="filter" /><span>Access control</span></button>}
         <div className="sidebar-bottom">
           <div className="sidebar-tip">
             <span className="tip-icon"><Icon name="sparkles" size={18} /></span>
@@ -298,30 +356,33 @@ export default function App() {
             <p>A little organization goes a long way.</p>
           </div>
           <div className="profile-card">
-            <div className="profile-avatar">G</div>
-            <div className="profile-copy"><strong>My workspace</strong><span>Personal plan</span></div>
-            <Icon name="more" size={18} />
+            <div className="profile-avatar">{getInitials(user.name)}</div>
+            <div className="profile-copy"><strong>{user.name}</strong><span>{user.role.replace("_", " ")}</span></div>
+            <button type="button" className="sign-out-button" onClick={signOut}>Sign out</button>
           </div>
         </div>
       </aside>
 
       <main className="main-content">
         <header className="topbar">
-          <div className="breadcrumb"><span>Workspace</span><Icon name="chevron" size={14} /><strong>Contacts</strong></div>
+          <div className="breadcrumb"><span>Super Ready</span><Icon name="chevron" size={14} /><strong>{pageTitle}</strong></div>
           <div className="topbar-right">
             <span className="today-label">{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(new Date())}</span>
-            <div className="topbar-avatar" aria-label="My profile">G</div>
+            <div className="topbar-avatar" aria-label={user.name}>{getInitials(user.name)}</div>
           </div>
         </header>
 
-        <div className="page-content">
+        {activePage === "users" && user.permissions["users.read"] ? <UserManagement currentUser={user} /> :
+          activePage === "access" && user.permissions["access.manage"] ? <AccessControl /> :
+          !canReadContacts ? <div className="page-content"><div className="empty-state"><strong>No page access</strong><span>Your account has not been granted access to an available page.</span></div></div> :
+          <div className="page-content">
           <section className="welcome-row">
             <div>
               <span className="eyebrow">YOUR PEOPLE, AT A GLANCE</span>
               <h1>Contacts<span className="heading-period">.</span></h1>
               <p className="page-subtitle">A little place for all the people who make things happen.</p>
             </div>
-            <button className="button button-primary add-button" onClick={openCreate}><Icon name="plus" size={18} /> Add contact</button>
+            {user.permissions["contacts.create"] && <button className="button button-primary add-button" onClick={openCreate}><Icon name="plus" size={18} /> Add contact</button>}
           </section>
 
           <section className="stats-grid" aria-label="Contact statistics">
@@ -373,14 +434,14 @@ export default function App() {
                       <td><div className="person-cell">
                         <div className={`person-avatar avatar-${avatarColor(contact.name)}`}>{getInitials(contact.name)}</div>
                         <div className="person-details"><strong>{contact.name}</strong><span>{contact.role || "Contact"}</span></div>
-                        <button className={`favorite-button ${contact.favorite ? "is-favorite" : ""}`} aria-label={`${contact.favorite ? "Remove" : "Add"} ${contact.name} ${contact.favorite ? "from" : "to"} favorites`} onClick={() => toggleFavorite(contact)}><Icon name="star" size={16} /></button>
+                        {user.permissions["contacts.update"] && <button className={`favorite-button ${contact.favorite ? "is-favorite" : ""}`} aria-label={`${contact.favorite ? "Remove" : "Add"} ${contact.name} ${contact.favorite ? "from" : "to"} favorites`} onClick={() => toggleFavorite(contact)}><Icon name="star" size={16} /></button>}
                       </div></td>
                       <td>{contact.company ? <span className="company-cell"><span className={`company-dot dot-${avatarColor(contact.company) === "lilac" ? 0 : avatarColor(contact.company) === "peach" ? 1 : avatarColor(contact.company) === "mint" ? 2 : avatarColor(contact.company) === "blue" ? 3 : 4}`} />{contact.company}</span> : <span className="muted-cell">—</span>}</td>
                       <td>{contact.phone ? <a className="table-link" href={`tel:${contact.phone}`}><Icon name="phone" size={14} />{contact.phone}</a> : <span className="muted-cell">—</span>}</td>
                       <td>{contact.email ? <a className="table-link" href={`mailto:${contact.email}`}><Icon name="mail" size={14} />{contact.email}</a> : <span className="muted-cell">—</span>}</td>
                       <td><div className="row-actions">
-                        <button className="icon-button row-action" aria-label={`Edit ${contact.name}`} onClick={() => openEdit(contact)}><Icon name="edit" size={17} /></button>
-                        <button className="icon-button row-action delete-action" aria-label={`Delete ${contact.name}`} onClick={() => deleteContact(contact)}><Icon name="trash" size={17} /></button>
+                        {user.permissions["contacts.update"] && <button className="icon-button row-action" aria-label={`Edit ${contact.name}`} onClick={() => openEdit(contact)}><Icon name="edit" size={17} /></button>}
+                        {user.permissions["contacts.delete"] && <button className="icon-button row-action delete-action" aria-label={`Delete ${contact.name}`} onClick={() => deleteContact(contact)}><Icon name="trash" size={17} /></button>}
                       </div></td>
                     </tr>
                   )) : (
@@ -389,7 +450,7 @@ export default function App() {
                         <span className="empty-icon"><Icon name={view === "favorites" ? "star" : "users"} size={24} /></span>
                         <strong>{contacts.length ? "No contacts found" : "Your people are waiting"}</strong>
                         <span>{contacts.length ? "Try a different search or filter." : "Add your first contact and start growing your network."}</span>
-                        {!contacts.length && <button className="button button-primary" onClick={openCreate}><Icon name="plus" size={17} /> Add your first contact</button>}
+                        {!contacts.length && user.permissions["contacts.create"] && <button className="button button-primary" onClick={openCreate}><Icon name="plus" size={17} /> Add your first contact</button>}
                       </div>
                     </td></tr>
                   )}
@@ -399,7 +460,7 @@ export default function App() {
             <div className="table-footer"><span>Showing <strong>{filteredContacts.length}</strong> of <strong>{contacts.length}</strong> contacts</span><span className="footer-made"><Icon name="sparkles" size={14} /> Made for good connections</span></div>
           </section>
 
-          {recentContacts.length > 0 && (
+          {recentContacts.length > 0 && user.permissions["contacts.update"] && (
             <section className="recent-section">
               <div className="recent-heading"><div><h2>Just joined</h2><p>Your newest connections.</p></div><button className="view-all-button" onClick={() => { setView("all"); setCompanyFilter(""); }}>View all <Icon name="chevron" size={15} /></button></div>
               <div className="recent-list">{recentContacts.map((contact) => (
@@ -411,9 +472,9 @@ export default function App() {
               ))}</div>
             </section>
           )}
-        </div>
+        </div>}
       </main>
-      {modalOpen && <ContactModal contact={modalContact} onClose={() => setModalOpen(false)} onSave={saveContact} saving={saving} />}
+      {modalOpen && (modalContact ? user.permissions["contacts.update"] : user.permissions["contacts.create"]) && <ContactModal contact={modalContact} onClose={() => setModalOpen(false)} onSave={saveContact} saving={saving} />}
     </div>
   );
 }
