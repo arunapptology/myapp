@@ -1,0 +1,15 @@
+services:
+  backend:
+    image: ${ECR_REGISTRY}/myapp-backend:latest
+    restart: always
+    env_file: .env
+    expose:
+      - "5000"
+
+  frontend:
+    image: ${ECR_REGISTRY}/myapp-frontend:latest
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
