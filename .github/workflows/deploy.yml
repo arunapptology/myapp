@@ -32,7 +32,7 @@ jobs:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: |
           docker build -t $REGISTRY/myapp-backend:latest ./backend
-          docker build -t $REGISTRY/myapp-frontend:latest ./frontend
+          docker build -t $REGISTRY/myapp-frontend:latest ./Frontend
           docker push $REGISTRY/myapp-backend:latest
           docker push $REGISTRY/myapp-frontend:latest
 
